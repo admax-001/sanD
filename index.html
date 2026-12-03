@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#263d46" />
-  <title>Filament Lab · 织物物理实验室</title>
+  <title>Filament Lab · 足部丝袜观察实验室</title>
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
@@ -63,24 +63,24 @@
   </svg>
 
   <main>
-    <section id="stage" class="stage" aria-label="织物物理互动场景">
+    <section id="stage" class="stage" aria-label="足部丝袜展示方向预览；本次仅调整文案，当前模型与姿态未改变">
       <div id="backdropLayer" class="backdrop-layer" hidden>
         <img id="backdropImg" alt="" />
         <div id="backdropScrim" class="backdrop-scrim"></div>
       </div>
 
-      <canvas id="scene" tabindex="0" aria-label="拖动丝袜或裙摆，滑动背景旋转。按住空格配合方向键拉伸。"></canvas>
+      <canvas id="scene" tabindex="0" aria-label="目标展示方向：正面为坐姿足部丝袜，侧面为侧身坐姿，背面保持人体结构协调。当前模型仍为原有站姿人体，尚未实现足部模型改造。"></canvas>
 
       <header class="topbar">
         <div class="brand">
           <svg aria-hidden="true"><use href="#ico-loom" /></svg>
           <span>Filament Lab</span>
-          <small>织物物理实验室</small>
+          <small>足部丝袜观察</small>
         </div>
-        <nav class="top-nav" aria-label="快捷工具">
-          <button id="viewFront" class="pill-btn" type="button" data-view="0" aria-pressed="true">正面</button>
-          <button id="viewSide" class="pill-btn" type="button" data-view="1" aria-pressed="false">侧面</button>
-          <button id="viewBack" class="pill-btn" type="button" data-view="2" aria-pressed="false">背面</button>
+        <nav class="top-nav" aria-label="展示视角">
+          <button id="viewFront" class="pill-btn" type="button" data-view="0" aria-pressed="true" title="目标：正面坐姿足部丝袜展示">正面 · 足部</button>
+          <button id="viewSide" class="pill-btn" type="button" data-view="1" aria-pressed="false" title="目标：侧身坐姿足部展示">侧面 · 坐姿</button>
+          <button id="viewBack" class="pill-btn" type="button" data-view="2" aria-pressed="false" title="目标：背面人体结构协调">背面 · 结构</button>
           <button id="helpBtn" class="round-btn" type="button" title="操作指南" aria-label="操作指南">
             <svg aria-hidden="true"><use href="#ico-help" /></svg>
           </button>
@@ -101,7 +101,7 @@
       </header>
 
       <div class="grab-hint" id="grabHint">
-        <span></span><i></i><b>捏住并拖动</b>
+        <span></span><i></i><b>拖动织物观察材质</b>
       </div>
 
       <div class="dock">
@@ -109,7 +109,7 @@
           <button id="materialsBtn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="materialPanel">
             <canvas class="chip" width="64" height="68" aria-hidden="true"></canvas>
             <span>
-              <small>材质</small>
+              <small>丝袜材质</small>
               <b id="activeFabric">墨黑 · 20 D</b>
             </span>
             <svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5" /></svg>
@@ -180,7 +180,7 @@
           </button>
         </form>
         <div class="panel-title">
-          <h1 id="materialTitle">材质搭配</h1>
+          <h1 id="materialTitle">丝袜材质观察</h1>
         </div>
         <div class="garments" role="tablist" aria-label="服装类别">
           <button id="stockingTab" type="button" role="tab" aria-controls="stockingPanel" aria-selected="true">丝袜</button>
@@ -270,7 +270,7 @@
             <div class="upload-head">
               <div>
                 <h2>丝袜自定义印花 / 图片</h2>
-                <p>上传任意图片映射到丝袜，依然支持拉伸与抽丝</p>
+                <p>上传图片作为丝袜纹样；本次预览仅调整文案，当前模型和覆盖范围未改变</p>
               </div>
               <div class="upload-btns">
                 <label class="mini-btn primary-mini">
@@ -344,14 +344,14 @@
         </div>
 
         <div class="prompt-chips" id="aiPromptChips">
-          <button type="button" data-prompt="赛博霓虹夜景氛围，酒红色 15D 半透丝袜配红黑苏格兰格纹裙，运动小麦肤色，开启侧光">赛博酒红夜景</button>
-          <button type="button" data-prompt="法式复古暖光，珍珠白 30D 蕾丝提花丝袜配浅驼色百褶短裙，柔美丰腴体态">法式奶油蕾丝</button>
-          <button type="button" data-prompt="高挑模特清冷瓷白肤色，炭灰色 40D 丝袜配灰蓝格纹短裙，极简浅灰影棚">极简高挑冷调</button>
-          <button type="button" data-prompt="素描石膏人台模式，黑色细网格丝袜配奶白百褶短裙，开启侧光检查布料褶皱">石膏人台研究</button>
+          <button type="button" data-prompt="足部丝袜材质观察主题，正面坐姿构图方向，酒红色 15D 半透丝袜质感，暖色影棚光">足部 · 酒红轻透</button>
+          <button type="button" data-prompt="足部丝袜材质观察主题，侧身坐姿构图方向，珍珠白 30D 蕾丝纹样，柔和法式暖光">足部 · 珍珠蕾丝</button>
+          <button type="button" data-prompt="足部丝袜材质观察主题，侧面构图，炭灰色 40D 织物纹理，极简浅灰影棚">足部 · 极简冷调</button>
+          <button type="button" data-prompt="足部丝袜材质观察主题，背面人体结构协调，黑色细网格织物，开启侧光检查纹理">足部 · 网格结构观察</button>
         </div>
 
         <label class="field-label" for="aiPromptInput">创意指令 / 纹理描述</label>
-        <textarea id="aiPromptInput" rows="3" placeholder="输入穿搭/角色/氛围描述，或想生成的提花图案（例如：金色星月暗纹蕾丝、复古英伦绿金格纹）..."></textarea>
+        <textarea id="aiPromptInput" rows="3" placeholder="描述足部丝袜的色彩、纱线粗细、纹样和灯光氛围；当前 AI 参数仍作用于原有模型，模型姿态与几何尚未改变..."></textarea>
 
         <div class="ref-row">
           <label class="mini-btn">
@@ -415,12 +415,14 @@
           <div class="english">Filament Lab</div>
           <h2>操作指南</h2>
           <dl>
-            <dt>捏起丝袜与抽丝</dt>
-            <dd>按住任意一侧腿上的织物或破口边缘向旁边拖动，可观察纱线拉伸变薄与实时投影。张力拉满后会破裂并生成抽丝梯纹。</dd>
-            <dt>牵动百褶裙摆</dt>
-            <dd>捏住裙摆下缘向侧面或上方拖动，松手后在重力与微风下自然垂落。拉动裙摆附近丝袜时也会联动顶起裙摆。</dd>
-            <dt>自定义人物、贴图与 AI 造型</dt>
-            <dd>点击左下角「人物与图片」可切换 5 种角色体态、调节肤色光泽、上传自定义丝袜印花/短裙图案/背景图；点击「AI 造型师」可用自然语言或参考图一键生成 3D 穿搭与无缝矢量提花。</dd>
+            <dt>正面｜坐姿足部丝袜（目标方向）</dt>
+            <dd>目标是以坐姿正面呈现足部丝袜的织物纹理。当前仅更新展示文案，模型仍为原有站姿腿部模型，尚未实现坐姿或足部几何。</dd>
+            <dt>侧面｜侧身坐姿（目标方向）</dt>
+            <dd>目标是从侧面观察坐姿轮廓及足部丝袜。当前视角按钮仍只旋转现有模型，不会改变人物姿态。</dd>
+            <dt>背面｜人体结构观察</dt>
+            <dd>背面展示方向以保持人体结构协调为目标；本次不修改模型、物理或材质映射。</dd>
+            <dt>织物交互与自定义</dt>
+            <dd>现有模型仍支持拖动丝袜或裙摆观察织物模拟；「人物与图片」可调节角色参数并上传贴图，「AI 造型师」可生成造型与纹样。足部专用几何和坐姿仍需后续开发。</dd>
             <dt>视角与快捷按键</dt>
             <dd>拖动空白背景或右键旋转；滚轮 / 双指缩放（1×–8×）；中键或 Alt 平移。按键：方向键旋转，Space+方向键拉伸，1 固定手套，R 复原，Ctrl/⌘+Z 撤销破口。</dd>
           </dl>
