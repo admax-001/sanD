@@ -1,0 +1,22 @@
+{
+  "name": "filament-lab",
+  "version": "1.0.0",
+  "description": "Procedural 3D textile physics lab built with Three.js, custom GLSL shaders, Web Audio synthesis, character morphing, custom image mapping, and multi-provider AI stylist.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guishiw/filament-lab.git"
+  },
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

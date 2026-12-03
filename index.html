@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#263d46" />
+  <title>Filament Lab · 织物物理实验室</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <svg aria-hidden="true" class="icon-sprite" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="ico-loom" viewBox="0 0 36 34">
+        <g fill="none" stroke="currentColor" stroke-width="1.65">
+          <path d="M2 26C8 26 9 7 16 7s6 19 12 19c3 0 5-4 6-8M2 21C8 21 9 2 16 2s6 19 12 19c3 0 5-4 6-8M2 31C8 31 9 12 16 12s6 19 12 19c3 0 5-4 6-8" />
+        </g>
+      </symbol>
+      <symbol id="ico-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M9.8 9.3a2.3 2.3 0 0 1 4.5.6c0 1.9-2.3 2-2.3 4m0 2v.2" />
+      </symbol>
+      <symbol id="ico-expand" viewBox="0 0 24 24">
+        <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
+      </symbol>
+      <symbol id="ico-repair" viewBox="0 0 24 24">
+        <path d="M4 20c1-4 8-12 13-16 3-2 5 1 2 4C14 13 7 19 4 20Z" />
+        <path d="m16.5 7.5 1-1M20 4c2 2 1 5-1 7s-2 4 0 5" />
+      </symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24">
+        <path d="m5.5 12 4.2 4.2L18.5 7" />
+      </symbol>
+      <symbol id="ico-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="ico-settings" viewBox="0 0 24 24">
+        <path d="M14.2 5.1a5.2 5.2 0 0 0-6.5 6.6l-4.8 4.8a2.3 2.3 0 0 0 3.3 3.3l4.8-4.8a5.2 5.2 0 0 0 6.6-6.5l-3.2 3.1-2.9-2.9 3.1-3.2Z" />
+      </symbol>
+      <symbol id="ico-immersive" viewBox="0 0 24 24">
+        <path d="M3 3l18 18M10 5.5a11 11 0 0 1 2-.2c5.1 0 8.5 4.8 9.5 6.7a17 17 0 0 1-3 3.9M15.4 18.1c-1 .4-2.2.6-3.4.6-5.1 0-8.5-4.8-9.5-6.7a17 17 0 0 1 4.1-4.8M9.9 10A3 3 0 0 0 14 14.1" />
+      </symbol>
+      <symbol id="ico-music" viewBox="0 0 24 24">
+        <path d="M9 17V6l11-2v11M9 9l11-2" />
+        <ellipse cx="6" cy="17.5" rx="3" ry="2.5" />
+        <ellipse cx="17" cy="15.5" rx="3" ry="2.5" />
+      </symbol>
+      <symbol id="ico-person" viewBox="0 0 24 24">
+        <circle cx="12" cy="7.5" r="3.5" />
+        <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+      </symbol>
+      <symbol id="ico-sparkle" viewBox="0 0 24 24">
+        <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z" />
+        <path d="M18.5 3.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" />
+      </symbol>
+      <symbol id="ico-image" viewBox="0 0 24 24">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+        <circle cx="9" cy="9.5" r="1.5" />
+        <path d="m4.5 17 5-5 3.5 3.5 2.5-2.5 4 4" />
+      </symbol>
+      <symbol id="ico-github" viewBox="0 0 24 24">
+        <path fill="currentColor" stroke="none" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <main>
+    <section id="stage" class="stage" aria-label="织物物理互动场景">
+      <div id="backdropLayer" class="backdrop-layer" hidden>
+        <img id="backdropImg" alt="" />
+        <div id="backdropScrim" class="backdrop-scrim"></div>
+      </div>
+
+      <canvas id="scene" tabindex="0" aria-label="拖动丝袜或裙摆，滑动背景旋转。按住空格配合方向键拉伸。"></canvas>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg aria-hidden="true"><use href="#ico-loom" /></svg>
+          <span>Filament Lab</span>
+          <small>织物物理实验室</small>
+        </div>
+        <nav class="top-nav" aria-label="快捷工具">
+          <button id="viewFront" class="pill-btn" type="button" data-view="0" aria-pressed="true">正面</button>
+          <button id="viewSide" class="pill-btn" type="button" data-view="1" aria-pressed="false">侧面</button>
+          <button id="viewBack" class="pill-btn" type="button" data-view="2" aria-pressed="false">背面</button>
+          <button id="helpBtn" class="round-btn" type="button" title="操作指南" aria-label="操作指南">
+            <svg aria-hidden="true"><use href="#ico-help" /></svg>
+          </button>
+          <a
+            id="githubFollowBtn"
+            class="pill-btn github-follow-btn"
+            href="https://github.com/guishiw"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="访问 @guishiw 的 GitHub 主页，欢迎 Follow 关注更多作品"
+            aria-label="访问 guishiw 的 GitHub 主页并 Follow"
+          >
+            <svg aria-hidden="true"><use href="#ico-github" /></svg>
+            <span class="gh-follow-cta">Follow</span>
+            <span class="gh-handle">@guishiw</span>
+          </a>
+        </nav>
+      </header>
+
+      <div class="grab-hint" id="grabHint">
+        <span></span><i></i><b>捏住并拖动</b>
+      </div>
+
+      <div class="dock">
+        <div class="dock-left">
+          <button id="materialsBtn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="materialPanel">
+            <canvas class="chip" width="64" height="68" aria-hidden="true"></canvas>
+            <span>
+              <small>材质</small>
+              <b id="activeFabric">墨黑 · 20 D</b>
+            </span>
+            <svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5" /></svg>
+          </button>
+
+          <button id="studioBtn" class="action-btn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="studioPanel">
+            <svg aria-hidden="true"><use href="#ico-person" /></svg>
+            <span>人物与图片</span>
+          </button>
+
+          <button id="aiBtn" class="action-btn ai-accent" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="aiPanel">
+            <svg aria-hidden="true"><use href="#ico-sparkle" /></svg>
+            <span>AI 造型师</span>
+          </button>
+        </div>
+
+        <div class="tools">
+          <button id="unpinBtn" class="action-btn" type="button" hidden>松开固定</button>
+          <button id="undoTearBtn" class="action-btn" type="button" hidden title="撤销最近一次破损（Ctrl / ⌘ + Z）" aria-label="撤销最近一次破损">↶</button>
+          <button id="repairBtn" class="action-btn primary" type="button" hidden>
+            <svg aria-hidden="true"><use href="#ico-repair" /></svg>复原
+          </button>
+          <button id="settingsBtn" class="round-btn" type="button" title="观察设置" aria-label="观察设置" aria-controls="settingsPanel" aria-expanded="false">
+            <svg aria-hidden="true"><use href="#ico-settings" /></svg>
+          </button>
+          <button id="expandBtn" class="round-btn" type="button" title="全屏查看" aria-label="全屏查看">
+            <svg aria-hidden="true"><use href="#ico-expand" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <section id="settingsPanel" aria-label="观察设置" hidden>
+        <div class="zoom-row">
+          <label for="magnification">缩放倍率</label>
+          <output id="zoomValue" for="magnification">1.00×</output>
+        </div>
+        <input id="magnification" type="range" min="1" max="8" step="0.01" value="1" aria-label="放大倍率" />
+        <button id="resetZoomBtn" type="button">回到全景</button>
+
+        <fieldset class="inspect-options">
+          <legend>观察与反馈</legend>
+          <label><input type="checkbox" id="stillAir" /> 暂停微风</label>
+          <label><input type="checkbox" id="sideLight" /> 侧光检查</label>
+          <label><input type="checkbox" id="soundOn" checked /> 织物声音</label>
+          <label><input type="checkbox" id="touchPulse" /> 触觉反馈</label>
+        </fieldset>
+
+        <div class="preferences">
+          <button type="button" id="ambientToggle" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#ico-music" /></svg>
+            <span>环境氛围音</span>
+          </button>
+          <button type="button" id="enterImmersiveBtn">
+            <svg aria-hidden="true"><use href="#ico-immersive" /></svg>
+            <span>进入沉浸模式</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="toast" class="stage-toast" role="status"></div>
+      <div id="error" hidden></div>
+
+      <!-- 材质搭配面板 -->
+      <dialog id="materialPanel" class="dock-dialog" aria-labelledby="materialTitle">
+        <form method="dialog">
+          <button class="close-btn" aria-label="关闭材质面板">
+            <svg aria-hidden="true"><use href="#ico-close" /></svg>
+          </button>
+        </form>
+        <div class="panel-title">
+          <h1 id="materialTitle">材质搭配</h1>
+        </div>
+        <div class="garments" role="tablist" aria-label="服装类别">
+          <button id="stockingTab" type="button" role="tab" aria-controls="stockingPanel" aria-selected="true">丝袜</button>
+          <button id="skirtTab" type="button" role="tab" aria-controls="skirtPanel" aria-selected="false" tabindex="-1">短裙</button>
+        </div>
+        <div id="stockingPanel" role="tabpanel" aria-labelledby="stockingTab">
+          <div class="swatches" id="stockingSwatches"></div>
+          <section class="group settings">
+            <h2>材质调节</h2>
+            <label for="denier">纱线粗细 <output id="denValue" for="denier">20 D</output></label>
+            <input type="range" id="denier" min="8" max="60" step="1" value="20" />
+            <label for="elastic">弹性 <output id="elasticValue" for="elastic">65%</output></label>
+            <input type="range" id="elastic" min="20" max="95" step="1" value="65" />
+            <div class="color-row">
+              <label for="stockingTintInput">自定义染色</label>
+              <div class="color-actions">
+                <input type="color" id="stockingTintInput" value="#4a1d28" />
+                <button type="button" id="clearStockingTint" class="mini-btn">还原原色</button>
+              </div>
+            </div>
+          </section>
+          <section class="group feedback">
+            <div class="tension-title">
+              <h2>拉伸张力</h2>
+              <output id="strain">0%</output>
+            </div>
+            <div class="meter" aria-hidden="true"></div>
+            <p id="condition"><span>织物完好</span></p>
+          </section>
+        </div>
+        <div id="skirtPanel" role="tabpanel" aria-labelledby="skirtTab" hidden>
+          <div class="swatches" id="skirtSwatches"></div>
+          <section class="group settings">
+            <h2>短裙色彩</h2>
+            <div class="color-row">
+              <label for="skirtTintInput">自定义染色</label>
+              <div class="color-actions">
+                <input type="color" id="skirtTintInput" value="#3d526b" />
+                <button type="button" id="clearSkirtTint" class="mini-btn">还原原色</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </dialog>
+
+      <!-- 人物与自定义图片工作室 -->
+      <dialog id="studioPanel" class="dock-dialog wide-dialog" aria-labelledby="studioTitle">
+        <form method="dialog">
+          <button class="close-btn" aria-label="关闭人物与图片面板">
+            <svg aria-hidden="true"><use href="#ico-close" /></svg>
+          </button>
+        </form>
+        <div class="panel-title">
+          <h1 id="studioTitle">人物与自定义图片</h1>
+        </div>
+        <div class="garments" role="tablist" aria-label="工作室分类">
+          <button id="charTab" type="button" role="tab" aria-controls="charPanel" aria-selected="true">人物与肤色</button>
+          <button id="imgTab" type="button" role="tab" aria-controls="imgPanel" aria-selected="false" tabindex="-1">自定义贴图</button>
+        </div>
+
+        <div id="charPanel" role="tabpanel" aria-labelledby="charTab">
+          <div class="preset-grid" id="charPresets"></div>
+          <section class="group settings">
+            <h2>实时体态与肤质</h2>
+            <div class="color-row">
+              <label for="skinToneInput">肤色基调</label>
+              <div class="color-actions">
+                <span id="skinToneHex" class="color-hex">#edbeb0</span>
+                <input type="color" id="skinToneInput" value="#edbeb0" aria-label="自定义肤色取色器" />
+                <button type="button" id="resetCharBtn" class="mini-btn">重置默认</button>
+              </div>
+            </div>
+            <div class="skin-swatches" id="skinSwatches" role="group" aria-label="快捷肤色预设"></div>
+            <label for="skinGloss">皮肤光滑度 <output id="skinGlossVal">标准</output></label>
+            <input type="range" id="skinGloss" min="-0.14" max="0.22" step="0.01" value="0" />
+            <label for="thighScale">腿部丰满度 <output id="thighScaleVal">1.00×</output></label>
+            <input type="range" id="thighScale" min="0.86" max="1.18" step="0.01" value="1.00" />
+            <label for="hipScale">臀腰曲线 <output id="hipScaleVal">1.00×</output></label>
+            <input type="range" id="hipScale" min="0.88" max="1.18" step="0.01" value="1.00" />
+            <label for="heightScale">修长比例 <output id="heightScaleVal">1.00×</output></label>
+            <input type="range" id="heightScale" min="0.90" max="1.12" step="0.01" value="1.00" />
+          </section>
+        </div>
+
+        <div id="imgPanel" role="tabpanel" aria-labelledby="imgTab" hidden>
+          <section class="upload-card">
+            <div class="upload-head">
+              <div>
+                <h2>丝袜自定义印花 / 图片</h2>
+                <p>上传任意图片映射到丝袜，依然支持拉伸与抽丝</p>
+              </div>
+              <div class="upload-btns">
+                <label class="mini-btn primary-mini">
+                  选择图片
+                  <input type="file" id="stockingFile" accept="image/*" hidden />
+                </label>
+                <button type="button" id="clearStockingImg" class="mini-btn" hidden>清除</button>
+              </div>
+            </div>
+            <div class="settings compact">
+              <label for="stockingImgAlpha">印花强度 <output id="stockingImgAlphaVal">85%</output></label>
+              <input type="range" id="stockingImgAlpha" min="0" max="1" step="0.02" value="0.85" />
+              <label for="stockingImgRepeat">平铺密度 <output id="stockingImgRepeatVal">3×</output></label>
+              <input type="range" id="stockingImgRepeat" min="1" max="12" step="1" value="3" />
+            </div>
+          </section>
+
+          <section class="upload-card">
+            <div class="upload-head">
+              <div>
+                <h2>短裙自定义面料 / 图案</h2>
+                <p>上传格纹、碎花或艺术画作直接织成 18 褶百褶裙</p>
+              </div>
+              <div class="upload-btns">
+                <label class="mini-btn primary-mini">
+                  选择图片
+                  <input type="file" id="skirtFile" accept="image/*" hidden />
+                </label>
+                <button type="button" id="clearSkirtImg" class="mini-btn" hidden>清除</button>
+              </div>
+            </div>
+            <div class="settings compact">
+              <label for="skirtImgRepeat">图案平铺 <output id="skirtImgRepeatVal">4×</output></label>
+              <input type="range" id="skirtImgRepeat" min="1" max="16" step="1" value="4" />
+            </div>
+          </section>
+
+          <section class="upload-card">
+            <div class="upload-head">
+              <div>
+                <h2>自定义场景背景图</h2>
+                <p>上传影棚/室内/街景照片作为 3D 舞台背景</p>
+              </div>
+              <div class="upload-btns">
+                <label class="mini-btn primary-mini">
+                  选择背景
+                  <input type="file" id="backdropFile" accept="image/*" hidden />
+                </label>
+                <button type="button" id="clearBackdropImg" class="mini-btn" hidden>清除</button>
+              </div>
+            </div>
+            <div class="settings compact">
+              <label for="backdropBlur">背景景深模糊 <output id="backdropBlurVal">6 px</output></label>
+              <input type="range" id="backdropBlur" min="0" max="24" step="1" value="6" />
+              <label for="backdropDim">背景压暗 <output id="backdropDimVal">25%</output></label>
+              <input type="range" id="backdropDim" min="0" max="0.75" step="0.05" value="0.25" />
+            </div>
+          </section>
+        </div>
+      </dialog>
+
+      <!-- AI 造型师与纹理生成器 -->
+      <dialog id="aiPanel" class="dock-dialog wide-dialog" aria-labelledby="aiTitle">
+        <form method="dialog">
+          <button class="close-btn" aria-label="关闭 AI 面板">
+            <svg aria-hidden="true"><use href="#ico-close" /></svg>
+          </button>
+        </form>
+        <div class="panel-title">
+          <h1 id="aiTitle">AI 造型师 & 纹理生成</h1>
+        </div>
+
+        <div class="prompt-chips" id="aiPromptChips">
+          <button type="button" data-prompt="赛博霓虹夜景氛围，酒红色 15D 半透丝袜配红黑苏格兰格纹裙，运动小麦肤色，开启侧光">赛博酒红夜景</button>
+          <button type="button" data-prompt="法式复古暖光，珍珠白 30D 蕾丝提花丝袜配浅驼色百褶短裙，柔美丰腴体态">法式奶油蕾丝</button>
+          <button type="button" data-prompt="高挑模特清冷瓷白肤色，炭灰色 40D 丝袜配灰蓝格纹短裙，极简浅灰影棚">极简高挑冷调</button>
+          <button type="button" data-prompt="素描石膏人台模式，黑色细网格丝袜配奶白百褶短裙，开启侧光检查布料褶皱">石膏人台研究</button>
+        </div>
+
+        <label class="field-label" for="aiPromptInput">创意指令 / 纹理描述</label>
+        <textarea id="aiPromptInput" rows="3" placeholder="输入穿搭/角色/氛围描述，或想生成的提花图案（例如：金色星月暗纹蕾丝、复古英伦绿金格纹）..."></textarea>
+
+        <div class="ref-row">
+          <label class="mini-btn">
+            <svg aria-hidden="true" class="inline-ico"><use href="#ico-image" /></svg>
+            上传参考图（识图复刻）
+            <input type="file" id="aiRefFile" accept="image/*" hidden />
+          </label>
+          <div id="aiRefPreviewWrap" class="ref-preview" hidden>
+            <img id="aiRefPreview" alt="参考图预览" />
+            <button type="button" id="clearAiRef" aria-label="移除参考图">×</button>
+          </div>
+        </div>
+
+        <div class="ai-actions">
+          <button type="button" id="aiRunLookBtn" class="start-btn">AI 一键生成整体造型</button>
+          <div class="ai-sub-actions">
+            <button type="button" id="aiGenStockingBtn" class="mini-btn">AI 生成丝袜提花</button>
+            <button type="button" id="aiGenSkirtBtn" class="mini-btn">AI 生成短裙图案</button>
+          </div>
+        </div>
+
+        <div id="aiResultBox" class="ai-result" hidden></div>
+
+        <details class="api-config">
+          <summary>大模型 API 配置 <span id="aiModeBadge" class="badge">离线免 Key</span></summary>
+          <div class="api-grid">
+            <label>
+              服务商预设
+              <select id="aiProviderSelect">
+                <option value="offline">离线智能解析（免 API Key）</option>
+                <option value="openai">OpenAI (GPT-4o / Vision)</option>
+                <option value="gemini">Google Gemini (原生多模态)</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="ollama">本地 Ollama</option>
+              </select>
+            </label>
+            <label id="aiEndpointRow">
+              API Endpoint
+              <input type="url" id="aiEndpointInput" placeholder="https://api.openai.com/v1/chat/completions" />
+            </label>
+            <label id="aiModelRow">
+              模型名称
+              <input type="text" id="aiModelInput" placeholder="gpt-4o-mini / gemini-2.5-flash" />
+            </label>
+            <label id="aiKeyRow">
+              API Key（仅存本地浏览器）
+              <input type="password" id="aiKeyInput" placeholder="sk-... 或 AIza..." autocomplete="off" />
+            </label>
+            <p class="api-hint">所有请求直接由浏览器发出，密钥仅保存在本机 localStorage，不会上传第三方服务器。</p>
+          </div>
+        </details>
+      </dialog>
+
+      <!-- 操作指南 -->
+      <dialog id="guideDialog">
+        <form method="dialog">
+          <button class="close-btn" aria-label="关闭">
+            <svg aria-hidden="true"><use href="#ico-close" /></svg>
+          </button>
+          <div class="english">Filament Lab</div>
+          <h2>操作指南</h2>
+          <dl>
+            <dt>捏起丝袜与抽丝</dt>
+            <dd>按住任意一侧腿上的织物或破口边缘向旁边拖动，可观察纱线拉伸变薄与实时投影。张力拉满后会破裂并生成抽丝梯纹。</dd>
+            <dt>牵动百褶裙摆</dt>
+            <dd>捏住裙摆下缘向侧面或上方拖动，松手后在重力与微风下自然垂落。拉动裙摆附近丝袜时也会联动顶起裙摆。</dd>
+            <dt>自定义人物、贴图与 AI 造型</dt>
+            <dd>点击左下角「人物与图片」可切换 5 种角色体态、调节肤色光泽、上传自定义丝袜印花/短裙图案/背景图；点击「AI 造型师」可用自然语言或参考图一键生成 3D 穿搭与无缝矢量提花。</dd>
+            <dt>视角与快捷按键</dt>
+            <dd>拖动空白背景或右键旋转；滚轮 / 双指缩放（1×–8×）；中键或 Alt 平移。按键：方向键旋转，Space+方向键拉伸，1 固定手套，R 复原，Ctrl/⌘+Z 撤销破口。</dd>
+          </dl>
+          <button class="start-btn">开始体验</button>
+        </form>
+      </dialog>
+
+      <button id="immersiveToggle" type="button" title="退出沉浸模式" aria-label="退出沉浸模式">
+        <span class="immersive-face">
+          <svg aria-hidden="true"><use href="#ico-immersive" /></svg>
+          <span>退出沉浸</span>
+        </span>
+      </button>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
