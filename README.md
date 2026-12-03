@@ -2,7 +2,8 @@
 
 基于 Three.js + 自定义 GLSL 着色器 + Canvas 2D 程序化纹理 + Web Audio 合成的纯前端 3D 织物物理实验室，支持**自定义人物体型/肤质、自定义图片贴图/背景上传，以及多模型 AI 造型师（文生搭配、识图复刻、AI 生成无缝织物纹样）**。
 
-🌐 **在线 3D Demo**：https://guishiw.github.io/filament-lab/
+🌐 **在线 3D Demo**：
+﻿https://admax-001.github.io/sanD/
 
 ## 核心能力
 
