@@ -106,6 +106,21 @@ const sharedUniforms = {
 };
 
 const figure = createFigure(renderer, scene, wardrobe, skinTextures, sharedUniforms);
+let poseMode = 'seated';
+function applyPoseMode() {
+  const standing = poseMode === 'standing';
+  figure.legs.forEach((leg) => {
+    leg.skin.visible = standing;
+    leg.cloth.visible = standing;
+  });
+  figure.seatedFeet.visible = !standing;
+  figure.seatedLegs.visible = !standing;
+  figure.seatedPose.visible = !standing;
+  document.querySelectorAll('[data-pose]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.pose === poseMode));
+  });
+}
+applyPoseMode();
 const drape = createSkirtDrape(figure);
 const tearSys = createTearSystem(figure, fabric);
 const audio = createAudioEngine($('#soundOn'), $('#touchPulse'), fabric);
@@ -534,6 +549,13 @@ syncFabric();
 // ==========================================
 // Character Studio & Body Proportions
 // ==========================================
+document.querySelectorAll('[data-pose]').forEach((btn) => {
+  onTap(btn, () => {
+    poseMode = btn.dataset.pose;
+    applyPoseMode();
+  });
+});
+
 function setBackdropGradient(inner, outer) {
   document.documentElement.style.setProperty('--bg-inner', inner);
   document.documentElement.style.setProperty('--bg-outer', outer);
@@ -1307,6 +1329,7 @@ onTap($('#unpinBtn'), () => release());
 document.querySelectorAll('[data-view]').forEach((btn) => {
   onTap(btn, () => {
     release();
+    applyPoseMode();
     currentView = +btn.dataset.view;
     const yaw = (currentView * Math.PI) / 2;
     goalAngle = angle + Math.atan2(Math.sin(yaw - angle), Math.cos(yaw - angle));

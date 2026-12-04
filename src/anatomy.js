@@ -1107,6 +1107,100 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
 
   const legs = [createLeg(-1), createLeg(1)];
 
+  const seatedPose = new THREE.Group();
+  const seatedLegs = new THREE.Group();
+  const seatedFeet = new THREE.Group();
+  seatedPose.add(seatedLegs, seatedFeet);
+  body.add(seatedPose);
+
+  // Simple static foot prototype: ellipsoidal feet and toes with a translucent stocking shell.
+  const feet = [];
+  const footGeometry = new THREE.SphereGeometry(1, 24, 16);
+  const footSkinMaterial = new THREE.MeshStandardMaterial({ color: 0xedbeb0, roughness: 0.72 });
+  footSkinMaterial.onBeforeRender = () => footSkinMaterial.color.copy(shared.skinBaseColor.value);
+  const footStockingMaterial = new THREE.MeshStandardMaterial({
+    color: 0x292831,
+    roughness: 0.42,
+    transparent: true,
+    opacity: 0.48,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+
+  function addFootPart(foot, material, position, scale, expansion = 1) {
+    const mesh = new THREE.Mesh(footGeometry, material);
+    mesh.position.set(...position);
+    mesh.scale.set(scale[0] * expansion, scale[1] * expansion, scale[2] * expansion);
+    foot.add(mesh);
+    return mesh;
+  }
+
+  for (const side of [-1, 1]) {
+    const knee = new THREE.Vector3(side * 0.54, 1.7, 0.59);
+    const thighCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.35, 3.2, -0.08),
+      new THREE.Vector3(side * 0.48, 2.45, 0.35),
+      knee,
+    ]);
+    const calfCurve = new THREE.CatmullRomCurve3([
+      knee,
+      new THREE.Vector3(side * 0.55, 0.91, 0.42),
+      new THREE.Vector3(side * 0.54, 0.16, 0.05),
+    ]);
+
+    for (const [curve, radius] of [
+      [thighCurve, 0.205],
+      [calfCurve, 0.135],
+    ]) {
+      const skinGeometry = new THREE.TubeGeometry(curve, 32, radius, 16, false);
+      const stockingGeometry = new THREE.TubeGeometry(curve, 32, radius * 1.035, 16, false);
+      seatedLegs.add(new THREE.Mesh(skinGeometry, footSkinMaterial));
+      const stocking = new THREE.Mesh(stockingGeometry, footStockingMaterial);
+      stocking.renderOrder = 3;
+      seatedLegs.add(stocking);
+    }
+
+    const kneeSkin = new THREE.Mesh(footGeometry, footSkinMaterial);
+    kneeSkin.position.copy(knee);
+    kneeSkin.scale.set(0.14, 0.15, 0.14);
+    seatedLegs.add(kneeSkin);
+    const kneeStocking = new THREE.Mesh(footGeometry, footStockingMaterial);
+    kneeStocking.position.copy(knee);
+    kneeStocking.scale.set(0.145, 0.155, 0.145);
+    kneeStocking.renderOrder = 3;
+    seatedLegs.add(kneeStocking);
+
+    const contactShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 32),
+      new THREE.MeshBasicMaterial({ color: 0x17191b, transparent: true, opacity: 0.16, depthWrite: false })
+    );
+    contactShadow.position.set(side * 0.54, 0.008, 0.16);
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.scale.set(0.17, 0.31, 1);
+    seatedFeet.add(contactShadow);
+  }
+
+  for (const side of [-1, 1]) {
+    const foot = new THREE.Group();
+    foot.position.set(side * 0.54, 0, -0.035);
+    seatedFeet.add(foot);
+    feet.push(foot);
+
+    const parts = [
+      { position: [0, 0.055, 0.16], scale: [0.145, 0.085, 0.31] },
+      { position: [-0.092, 0.047, 0.385], scale: [0.039, 0.034, 0.070] },
+      { position: [-0.050, 0.047, 0.397], scale: [0.041, 0.035, 0.079] },
+      { position: [-0.005, 0.047, 0.402], scale: [0.043, 0.036, 0.083] },
+      { position: [0.040, 0.047, 0.393], scale: [0.038, 0.033, 0.075] },
+      { position: [0.081, 0.047, 0.378], scale: [0.033, 0.030, 0.066] },
+    ];
+
+    for (const part of parts) {
+      addFootPart(foot, footSkinMaterial, part.position, part.scale);
+      addFootPart(foot, footStockingMaterial, part.position, part.scale, 1.035).renderOrder = 3;
+    }
+  }
+
   // Weld coincident pelvic vertices across left & right stocking charts
   const riseStitches = (() => {
     const byKey = new Map();
@@ -1922,6 +2016,10 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
   return {
     body,
     legs,
+    feet,
+    seatedPose,
+    seatedLegs,
+    seatedFeet,
     yoke,
     pelvicSaddle,
     modalBriefs,

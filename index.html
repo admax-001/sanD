@@ -69,7 +69,7 @@
         <div id="backdropScrim" class="backdrop-scrim"></div>
       </div>
 
-      <canvas id="scene" tabindex="0" aria-label="目标展示方向：正面为坐姿足部丝袜，侧面为侧身坐姿，背面保持人体结构协调。当前模型仍为原有站姿人体，尚未实现足部模型改造。"></canvas>
+      <canvas id="scene" tabindex="0" aria-label="3D 人物展示。可在人物工作室切换站姿腿部或坐姿双脚。"></canvas>
 
       <header class="topbar">
         <div class="brand">
@@ -242,6 +242,13 @@
         </div>
 
         <div id="charPanel" role="tabpanel" aria-labelledby="charTab">
+          <section class="group settings" aria-label="人物姿态">
+            <h2>人物姿态</h2>
+            <div class="color-actions" role="group" aria-label="选择人物姿态">
+              <button type="button" class="mini-btn" data-pose="standing" aria-pressed="false">站姿腿部</button>
+              <button type="button" class="mini-btn" data-pose="seated" aria-pressed="true">坐姿双脚</button>
+            </div>
+          </section>
           <div class="preset-grid" id="charPresets"></div>
           <section class="group settings">
             <h2>实时体态与肤质</h2>
@@ -351,7 +358,7 @@
         </div>
 
         <label class="field-label" for="aiPromptInput">创意指令 / 纹理描述</label>
-        <textarea id="aiPromptInput" rows="3" placeholder="描述足部丝袜的色彩、纱线粗细、纹样和灯光氛围；当前 AI 参数仍作用于原有模型，模型姿态与几何尚未改变..."></textarea>
+        <textarea id="aiPromptInput" rows="3" placeholder="描述足部丝袜的色彩、纱线粗细、纹样和灯光氛围；姿态请在「人物与图片」工作室中单独选择..."></textarea>
 
         <div class="ref-row">
           <label class="mini-btn">
@@ -415,14 +422,14 @@
           <div class="english">Filament Lab</div>
           <h2>操作指南</h2>
           <dl>
-            <dt>正面｜坐姿足部丝袜（目标方向）</dt>
-            <dd>目标是以坐姿正面呈现足部丝袜的织物纹理。当前仅更新展示文案，模型仍为原有站姿腿部模型，尚未实现坐姿或足部几何。</dd>
-            <dt>侧面｜侧身坐姿（目标方向）</dt>
-            <dd>目标是从侧面观察坐姿轮廓及足部丝袜。当前视角按钮仍只旋转现有模型，不会改变人物姿态。</dd>
+            <dt>人物姿态</dt>
+            <dd>在「人物与图片」工作室中选择站姿腿部或坐姿双脚；切换展示视角不会改变当前选择。</dd>
+            <dt>足部丝袜观察</dt>
+            <dd>坐姿模式显示弯曲腿部、双脚、脚趾及接触阴影；站姿模式保留原有腿部模型。</dd>
             <dt>背面｜人体结构观察</dt>
             <dd>背面展示方向以保持人体结构协调为目标；本次不修改模型、物理或材质映射。</dd>
             <dt>织物交互与自定义</dt>
-            <dd>现有模型仍支持拖动丝袜或裙摆观察织物模拟；「人物与图片」可调节角色参数并上传贴图，「AI 造型师」可生成造型与纹样。足部专用几何和坐姿仍需后续开发。</dd>
+            <dd>现有模型仍支持拖动丝袜或裙摆观察织物模拟；「人物与图片」可调节角色参数并上传贴图，「AI 造型师」可生成造型与纹样。坐姿专用物理碰撞与丝袜拉伸尚未修改。</dd>
             <dt>视角与快捷按键</dt>
             <dd>拖动空白背景或右键旋转；滚轮 / 双指缩放（1×–8×）；中键或 Alt 平移。按键：方向键旋转，Space+方向键拉伸，1 固定手套，R 复原，Ctrl/⌘+Z 撤销破口。</dd>
           </dl>
