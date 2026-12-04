@@ -106,25 +106,19 @@ const sharedUniforms = {
 };
 
 const figure = createFigure(renderer, scene, wardrobe, skinTextures, sharedUniforms);
-let poseMode = 'seated';
-function applyPoseMode() {
-  const standing = poseMode === 'standing';
+function showFootOnlyModel() {
   figure.body.children.forEach((part) => {
-    part.visible = standing ? part !== figure.seatedPose : part === figure.seatedPose;
+    part.visible = part === figure.seatedPose;
   });
   figure.legs.forEach((leg) => {
-    leg.skin.visible = standing;
-    leg.cloth.visible = standing;
+    leg.skin.visible = false;
+    leg.cloth.visible = false;
   });
-  figure.seatedFeet.visible = !standing;
-  figure.seatedLegs.visible = !standing;
-  figure.seatedPose.visible = !standing;
-  hint.hidden = !standing;
-  document.querySelectorAll('[data-pose]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.pose === poseMode));
-  });
+  figure.seatedFeet.visible = true;
+  figure.seatedPose.visible = true;
+  hint.hidden = true;
 }
-applyPoseMode();
+showFootOnlyModel();
 const drape = createSkirtDrape(figure);
 const tearSys = createTearSystem(figure, fabric);
 const audio = createAudioEngine($('#soundOn'), $('#touchPulse'), fabric);
@@ -214,7 +208,7 @@ function positionCamera() {
 }
 
 function constrainFocus() {
-  const restY = poseMode === 'seated' ? 1.35 : effectiveFrameTop() - overviewHeight * 0.5;
+  const restY = 1.35;
   if (zoomFactor === 1) {
     cameraFocus.set(0, restY, 0);
     return;
@@ -248,10 +242,7 @@ function resize() {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
   const aspectHeight = 2.28 / (w / Math.max(1, h));
-  overviewHeight =
-    poseMode === 'seated'
-      ? clamp(aspectHeight, 2.5, 3.0)
-      : clamp(aspectHeight, 3.96, effectiveFrameTop() - 0.16);
+  overviewHeight = clamp(aspectHeight, 2.5, 3.0);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(w, h, false);
   updateLens();
@@ -557,21 +548,6 @@ syncFabric();
 // ==========================================
 // Character Studio & Body Proportions
 // ==========================================
-document.querySelectorAll('[data-pose]').forEach((btn) => {
-  onTap(btn, () => {
-    release();
-    poseMode = btn.dataset.pose;
-    applyPoseMode();
-    goalPitch = poseMode === 'seated' ? 0.14 : 0.01;
-    if (reducedMotion) pitch = goalPitch;
-    zoomFactor = 1;
-    zoomSlider.value = '1';
-    $('#zoomValue').textContent = '1.00×';
-    zoomSlider.setAttribute('aria-valuetext', '1.00×');
-    resize();
-  });
-});
-
 function setBackdropGradient(inner, outer) {
   document.documentElement.style.setProperty('--bg-inner', inner);
   document.documentElement.style.setProperty('--bg-outer', outer);
@@ -1074,22 +1050,7 @@ function updateRay(e) {
 }
 
 function hitCloth() {
-  if (poseMode !== 'standing') return null;
-  const hits = raycaster.intersectObjects(
-    [figure.skirt, figure.hemFacing, figure.waistband, figure.upperBody, figure.yoke, figure.pelvicSaddle, figure.modalBriefs, ...clothMeshes],
-    false
-  );
-  if (!hits.length) return null;
-  const near = hits[0];
-  if (near.object === figure.hemFacing) return figure.hemAttachment(near);
-  if (near.object === figure.skirt) return near;
-  const leg = near.object.userData.leg;
-  if (!leg) return { blocked: true };
-  if (near.point.y < 0.02) return null;
-  const row = clamp(Math.floor((1 - near.uv.y) * leg.mask.height), 0, leg.mask.height - 1);
-  const col = clamp(Math.floor((near.uv.x % 1) * leg.mask.width), 0, leg.mask.width - 1);
-  if (leg.pen.getImageData(col, row, 1, 1).data[0] < 35) return { blocked: true };
-  return near;
+  return null;
 }
 
 function syncViewButtons() {
@@ -1350,7 +1311,7 @@ document.querySelectorAll('[data-view]').forEach((btn) => {
     currentView = +btn.dataset.view;
     const yaw = (currentView * Math.PI) / 2;
     goalAngle = angle + Math.atan2(Math.sin(yaw - angle), Math.cos(yaw - angle));
-    goalPitch = poseMode === 'seated' ? 0.14 : 0.01;
+    goalPitch = 0.14;
     syncViewButtons();
     if (reducedMotion) {
       angle = goalAngle;

@@ -63,13 +63,13 @@
   </svg>
 
   <main>
-    <section id="stage" class="stage" aria-label="足部丝袜展示方向预览；本次仅调整文案，当前模型与姿态未改变">
+    <section id="stage" class="stage" aria-label="足部丝袜展示">
       <div id="backdropLayer" class="backdrop-layer" hidden>
         <img id="backdropImg" alt="" />
         <div id="backdropScrim" class="backdrop-scrim"></div>
       </div>
 
-      <canvas id="scene" tabindex="0" aria-label="3D 足部丝袜展示。可在人物工作室切换足部特写或站姿腿部。"></canvas>
+      <canvas id="scene" tabindex="0" aria-label="3D 足部丝袜模型展示。">
 
       <header class="topbar">
         <div class="brand">
@@ -242,13 +242,6 @@
         </div>
 
         <div id="charPanel" role="tabpanel" aria-labelledby="charTab">
-          <section class="group settings" aria-label="人物姿态">
-            <h2>人物姿态</h2>
-            <div class="color-actions" role="group" aria-label="选择人物姿态">
-              <button type="button" class="mini-btn" data-pose="standing" aria-pressed="false">站姿腿部</button>
-              <button type="button" class="mini-btn" data-pose="seated" aria-pressed="true">足部丝袜</button>
-            </div>
-          </section>
           <div class="preset-grid" id="charPresets"></div>
           <section class="group settings">
             <h2>实时体态与肤质</h2>
@@ -358,7 +351,7 @@
         </div>
 
         <label class="field-label" for="aiPromptInput">创意指令 / 纹理描述</label>
-        <textarea id="aiPromptInput" rows="3" placeholder="描述足部丝袜的色彩、纱线粗细、纹样和灯光氛围；姿态请在「人物与图片」工作室中单独选择..."></textarea>
+        <textarea id="aiPromptInput" rows="3" placeholder="描述足部丝袜的色彩、纱线粗细、纹样和灯光氛围..."></textarea>
 
         <div class="ref-row">
           <label class="mini-btn">
@@ -422,14 +415,12 @@
           <div class="english">Filament Lab</div>
           <h2>操作指南</h2>
           <dl>
-            <dt>人物姿态</dt>
-            <dd>在「人物与图片」工作室中选择站姿腿部或足部丝袜特写；切换展示视角不会改变当前选择。</dd>
-            <dt>足部丝袜观察</dt>
-            <dd>足部模式聚焦弯曲下肢、双脚与脚趾，并沿用当前丝袜颜色和纹样；站姿模式保留原有全身模型。</dd>
+            <dt>足部丝袜模型</dt>
+            <dd>当前画面只展示一双穿丝袜的足部和床面衬景；原有站姿腿部、躯干及服装不显示。</dd>
             <dt>背面｜人体结构观察</dt>
             <dd>背面视角仍可观察模型结构；坐姿足部展示使用独立原型，物理碰撞暂时沿用原有系统。</dd>
             <dt>织物交互与自定义</dt>
-            <dd>现有模型仍支持拖动丝袜或裙摆观察织物模拟；「人物与图片」可调节角色参数并上传贴图，「AI 造型师」可生成造型与纹样。坐姿专用物理碰撞与丝袜拉伸尚未修改。</dd>
+            <dd>足部丝袜沿用现有材质颜色与图案；丝袜物理交互仍沿用原腿部模拟，尚无足部专用碰撞与拉伸。</dd>
             <dt>视角与快捷按键</dt>
             <dd>拖动空白背景或右键旋转；滚轮 / 双指缩放（1×–8×）；中键或 Alt 平移。按键：方向键旋转，Space+方向键拉伸，1 固定手套，R 复原，Ctrl/⌘+Z 撤销破口。</dd>
           </dl>

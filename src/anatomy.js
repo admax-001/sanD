@@ -1108,12 +1108,11 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
   const legs = [createLeg(-1), createLeg(1)];
 
   const seatedPose = new THREE.Group();
-  const seatedLegs = new THREE.Group();
   const seatedFeet = new THREE.Group();
-  seatedPose.add(seatedLegs, seatedFeet);
+  seatedPose.add(seatedFeet);
   body.add(seatedPose);
 
-  // Simple static foot prototype: ellipsoidal feet and toes with a translucent stocking shell.
+  // Foot-only prototype: paired soles and toes with the existing stocking material.
   const feet = [];
   const footGeometry = new THREE.SphereGeometry(1, 24, 16);
   const footSkinMaterial = new THREE.MeshStandardMaterial({ color: 0xedbeb0, roughness: 0.72 });
@@ -1148,42 +1147,6 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
 
   for (const side of [-1, 1]) {
     const stagger = side < 0 ? 0 : 1;
-    const knee = new THREE.Vector3(side * 0.54, 1.84 + stagger * 0.12, 0.53 + stagger * 0.06);
-    const thighCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(side * 0.35, 3.2, -0.08),
-      new THREE.Vector3(side * 0.48, 2.58 + stagger * 0.08, 0.32),
-      knee,
-    ]);
-    const calfCurve = new THREE.CatmullRomCurve3([
-      knee,
-      new THREE.Vector3(side * 0.59, 1.28 + stagger * 0.06, 0.72),
-      new THREE.Vector3(side * 0.54, 0.72 + stagger * 0.12, 0.62),
-    ]);
-
-    const stockingMaterial = legs[side < 0 ? 0 : 1].cloth.material;
-    for (const [curve, radius] of [
-      [thighCurve, 0.205],
-      [calfCurve, 0.135],
-    ]) {
-      const skinGeometry = new THREE.TubeGeometry(curve, 32, radius, 16, false);
-      const stockingGeometry = new THREE.TubeGeometry(curve, 32, radius * 1.035, 16, false);
-      addKnitAttributes(stockingGeometry, (index, wale) => curve.getTangentAt(Math.floor(index / 17) / 32, wale));
-      seatedLegs.add(new THREE.Mesh(skinGeometry, footSkinMaterial));
-      const stocking = new THREE.Mesh(stockingGeometry, stockingMaterial);
-      stocking.renderOrder = side < 0 ? 3 : 4;
-      seatedLegs.add(stocking);
-    }
-
-    const kneeSkin = new THREE.Mesh(footGeometry, footSkinMaterial);
-    kneeSkin.position.copy(knee);
-    kneeSkin.scale.set(0.14, 0.15, 0.14);
-    seatedLegs.add(kneeSkin);
-    const kneeStocking = new THREE.Mesh(footGeometry, stockingMaterial);
-    kneeStocking.position.copy(knee);
-    kneeStocking.scale.set(0.145, 0.155, 0.145);
-    kneeStocking.renderOrder = side < 0 ? 3 : 4;
-    seatedLegs.add(kneeStocking);
-
     const contactShadow = new THREE.Mesh(
       new THREE.CircleGeometry(1, 32),
       new THREE.MeshBasicMaterial({ color: 0x17191b, transparent: true, opacity: 0.16, depthWrite: false })
@@ -1225,7 +1188,14 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
 
     for (const part of parts) {
       addFootPart(foot, footSkinMaterial, part.position, part.scale, 1, part.rotation);
-      addFootPart(foot, legs[side < 0 ? 0 : 1].cloth.material, part.position, part.scale, 1.035, part.rotation).renderOrder =
+      addFootPart(
+        foot,
+        legs[side < 0 ? 0 : 1].cloth.material,
+        part.position,
+        part.scale,
+        1.035,
+        part.rotation
+      ).renderOrder =
         side < 0 ? 3 : 4;
     }
     addFootPart(foot, footSoleMaterial, [0, -0.024, 0.16], [0.137, 0.018, 0.29]);
@@ -2048,7 +2018,6 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
     legs,
     feet,
     seatedPose,
-    seatedLegs,
     seatedFeet,
     yoke,
     pelvicSaddle,
