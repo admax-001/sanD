@@ -66,7 +66,7 @@ const camera = new THREE.OrthographicCamera(-2, 2, 1.4, -1.4, 0.03, 25);
 const blankPixel = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat);
 blankPixel.needsUpdate = true;
 
-const fabric = { color: 0, skirt: 0, denier: 20, elastic: 65 };
+const fabric = { color: 1, skirt: 0, denier: 20, elastic: 65 };
 const characterState = {
   preset: 'classic',
   skinHex: CHARACTER_PRESETS.classic.skinHex,
@@ -109,6 +109,9 @@ const figure = createFigure(renderer, scene, wardrobe, skinTextures, sharedUnifo
 let poseMode = 'seated';
 function applyPoseMode() {
   const standing = poseMode === 'standing';
+  figure.body.children.forEach((part) => {
+    part.visible = standing ? part !== figure.seatedPose : part === figure.seatedPose;
+  });
   figure.legs.forEach((leg) => {
     leg.skin.visible = standing;
     leg.cloth.visible = standing;
@@ -116,6 +119,7 @@ function applyPoseMode() {
   figure.seatedFeet.visible = !standing;
   figure.seatedLegs.visible = !standing;
   figure.seatedPose.visible = !standing;
+  hint.hidden = !standing;
   document.querySelectorAll('[data-pose]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.pose === poseMode));
   });
@@ -153,8 +157,8 @@ const inspectables = [
 
 let angle = 0;
 let goalAngle = 0;
-let pitch = 0.01;
-let goalPitch = 0.01;
+let pitch = 0.14;
+let goalPitch = 0.14;
 let currentView = 0;
 let camHeight = 2.78;
 let overviewHeight = 4.0;
@@ -210,7 +214,7 @@ function positionCamera() {
 }
 
 function constrainFocus() {
-  const restY = effectiveFrameTop() - overviewHeight * 0.5;
+  const restY = poseMode === 'seated' ? 1.35 : effectiveFrameTop() - overviewHeight * 0.5;
   if (zoomFactor === 1) {
     cameraFocus.set(0, restY, 0);
     return;
@@ -243,7 +247,11 @@ function updateLens() {
 function resize() {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
-  overviewHeight = clamp(2.28 / (w / Math.max(1, h)), 3.96, effectiveFrameTop() - 0.16);
+  const aspectHeight = 2.28 / (w / Math.max(1, h));
+  overviewHeight =
+    poseMode === 'seated'
+      ? clamp(aspectHeight, 2.5, 3.0)
+      : clamp(aspectHeight, 3.96, effectiveFrameTop() - 0.16);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(w, h, false);
   updateLens();
@@ -551,8 +559,16 @@ syncFabric();
 // ==========================================
 document.querySelectorAll('[data-pose]').forEach((btn) => {
   onTap(btn, () => {
+    release();
     poseMode = btn.dataset.pose;
     applyPoseMode();
+    goalPitch = poseMode === 'seated' ? 0.14 : 0.01;
+    if (reducedMotion) pitch = goalPitch;
+    zoomFactor = 1;
+    zoomSlider.value = '1';
+    $('#zoomValue').textContent = '1.00×';
+    zoomSlider.setAttribute('aria-valuetext', '1.00×');
+    resize();
   });
 });
 
@@ -1058,6 +1074,7 @@ function updateRay(e) {
 }
 
 function hitCloth() {
+  if (poseMode !== 'standing') return null;
   const hits = raycaster.intersectObjects(
     [figure.skirt, figure.hemFacing, figure.waistband, figure.upperBody, figure.yoke, figure.pelvicSaddle, figure.modalBriefs, ...clothMeshes],
     false
@@ -1333,7 +1350,7 @@ document.querySelectorAll('[data-view]').forEach((btn) => {
     currentView = +btn.dataset.view;
     const yaw = (currentView * Math.PI) / 2;
     goalAngle = angle + Math.atan2(Math.sin(yaw - angle), Math.cos(yaw - angle));
-    goalPitch = 0.01;
+    goalPitch = poseMode === 'seated' ? 0.14 : 0.01;
     syncViewButtons();
     if (reducedMotion) {
       angle = goalAngle;

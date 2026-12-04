@@ -1118,45 +1118,59 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
   const footGeometry = new THREE.SphereGeometry(1, 24, 16);
   const footSkinMaterial = new THREE.MeshStandardMaterial({ color: 0xedbeb0, roughness: 0.72 });
   footSkinMaterial.onBeforeRender = () => footSkinMaterial.color.copy(shared.skinBaseColor.value);
-  const footStockingMaterial = new THREE.MeshStandardMaterial({
-    color: 0x292831,
-    roughness: 0.42,
-    transparent: true,
-    opacity: 0.48,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
+  const footSoleMaterial = new THREE.MeshStandardMaterial({ color: 0xd4a99b, roughness: 0.86 });
+  footSoleMaterial.onBeforeRender = () => footSoleMaterial.color.copy(shared.skinBaseColor.value).multiplyScalar(0.82);
 
-  function addFootPart(foot, material, position, scale, expansion = 1) {
+  function addKnitAttributes(geometry, waleAt) {
+    const position = geometry.attributes.position;
+    const restWale = new Float32Array(position.count * 3);
+    const riseWeave = new Float32Array(position.count * 3);
+    const stretch = new Float32Array(position.count);
+    const wale = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      waleAt(i, wale).normalize().toArray(restWale, i * 3);
+    }
+    geometry.setAttribute('restWale', new THREE.BufferAttribute(restWale, 3));
+    geometry.setAttribute('riseWeave', new THREE.BufferAttribute(riseWeave, 3));
+    geometry.setAttribute('stretch', new THREE.BufferAttribute(stretch, 1));
+  }
+
+  addKnitAttributes(footGeometry, (_, wale) => wale.set(0, 0, 1));
+
+  function addFootPart(foot, material, position, scale, expansion = 1, rotation = [0, 0, 0]) {
     const mesh = new THREE.Mesh(footGeometry, material);
     mesh.position.set(...position);
     mesh.scale.set(scale[0] * expansion, scale[1] * expansion, scale[2] * expansion);
+    mesh.rotation.set(...rotation);
     foot.add(mesh);
     return mesh;
   }
 
   for (const side of [-1, 1]) {
-    const knee = new THREE.Vector3(side * 0.54, 1.7, 0.59);
+    const stagger = side < 0 ? 0 : 1;
+    const knee = new THREE.Vector3(side * 0.54, 1.84 + stagger * 0.12, 0.53 + stagger * 0.06);
     const thighCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(side * 0.35, 3.2, -0.08),
-      new THREE.Vector3(side * 0.48, 2.45, 0.35),
+      new THREE.Vector3(side * 0.48, 2.58 + stagger * 0.08, 0.32),
       knee,
     ]);
     const calfCurve = new THREE.CatmullRomCurve3([
       knee,
-      new THREE.Vector3(side * 0.55, 0.91, 0.42),
-      new THREE.Vector3(side * 0.54, 0.16, 0.05),
+      new THREE.Vector3(side * 0.59, 1.28 + stagger * 0.06, 0.72),
+      new THREE.Vector3(side * 0.54, 0.72 + stagger * 0.12, 0.62),
     ]);
 
+    const stockingMaterial = legs[side < 0 ? 0 : 1].cloth.material;
     for (const [curve, radius] of [
       [thighCurve, 0.205],
       [calfCurve, 0.135],
     ]) {
       const skinGeometry = new THREE.TubeGeometry(curve, 32, radius, 16, false);
       const stockingGeometry = new THREE.TubeGeometry(curve, 32, radius * 1.035, 16, false);
+      addKnitAttributes(stockingGeometry, (index, wale) => curve.getTangentAt(Math.floor(index / 17) / 32, wale));
       seatedLegs.add(new THREE.Mesh(skinGeometry, footSkinMaterial));
-      const stocking = new THREE.Mesh(stockingGeometry, footStockingMaterial);
-      stocking.renderOrder = 3;
+      const stocking = new THREE.Mesh(stockingGeometry, stockingMaterial);
+      stocking.renderOrder = side < 0 ? 3 : 4;
       seatedLegs.add(stocking);
     }
 
@@ -1164,41 +1178,57 @@ export function createFigure(renderer, scene, wardrobe, skinTextures, shared) {
     kneeSkin.position.copy(knee);
     kneeSkin.scale.set(0.14, 0.15, 0.14);
     seatedLegs.add(kneeSkin);
-    const kneeStocking = new THREE.Mesh(footGeometry, footStockingMaterial);
+    const kneeStocking = new THREE.Mesh(footGeometry, stockingMaterial);
     kneeStocking.position.copy(knee);
     kneeStocking.scale.set(0.145, 0.155, 0.145);
-    kneeStocking.renderOrder = 3;
+    kneeStocking.renderOrder = side < 0 ? 3 : 4;
     seatedLegs.add(kneeStocking);
 
     const contactShadow = new THREE.Mesh(
       new THREE.CircleGeometry(1, 32),
       new THREE.MeshBasicMaterial({ color: 0x17191b, transparent: true, opacity: 0.16, depthWrite: false })
     );
-    contactShadow.position.set(side * 0.54, 0.008, 0.16);
+    contactShadow.position.set(side * 0.54, 0.012, 0.62);
     contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.scale.set(0.17, 0.31, 1);
+    contactShadow.scale.set(0.19, 0.38, 1);
     seatedFeet.add(contactShadow);
   }
 
+  const bedSurface = new THREE.Mesh(
+    new THREE.PlaneGeometry(4, 5),
+    new THREE.MeshStandardMaterial({ color: 0x9da7a5, roughness: 0.98 })
+  );
+  bedSurface.position.set(0, -0.025, 0.72);
+  bedSurface.rotation.x = -Math.PI / 2;
+  seatedFeet.add(bedSurface);
+
   for (const side of [-1, 1]) {
     const foot = new THREE.Group();
-    foot.position.set(side * 0.54, 0, -0.035);
+    const stagger = side < 0 ? 0 : 1;
+    foot.position.set(side * 0.54, 0.85 + stagger * 0.12, 0.72 + stagger * 0.06);
+    foot.rotation.set(-1.08, 0, side * 0.12);
     seatedFeet.add(foot);
     feet.push(foot);
 
-    const parts = [
-      { position: [0, 0.055, 0.16], scale: [0.145, 0.085, 0.31] },
-      { position: [-0.092, 0.047, 0.385], scale: [0.039, 0.034, 0.070] },
-      { position: [-0.050, 0.047, 0.397], scale: [0.041, 0.035, 0.079] },
-      { position: [-0.005, 0.047, 0.402], scale: [0.043, 0.036, 0.083] },
-      { position: [0.040, 0.047, 0.393], scale: [0.038, 0.033, 0.075] },
-      { position: [0.081, 0.047, 0.378], scale: [0.033, 0.030, 0.066] },
-    ];
+    const toes = [
+      { x: 0.092, z: 0.385, scale: [0.039, 0.034, 0.074], curl: -0.08 },
+      { x: 0.052, z: 0.399, scale: [0.041, 0.035, 0.080], curl: -0.04 },
+      { x: 0.008, z: 0.402, scale: [0.043, 0.036, 0.083], curl: 0 },
+      { x: -0.038, z: 0.393, scale: [0.038, 0.033, 0.075], curl: 0.045 },
+      { x: -0.079, z: 0.378, scale: [0.033, 0.030, 0.066], curl: 0.09 },
+    ].map((toe) => ({
+      position: [-side * toe.x, 0.047, toe.z],
+      scale: toe.scale,
+      rotation: [toe.curl, 0, -side * toe.curl * 0.45],
+    }));
+    const parts = [{ position: [0, 0.055, 0.16], scale: [0.145, 0.085, 0.31] }, ...toes];
 
     for (const part of parts) {
-      addFootPart(foot, footSkinMaterial, part.position, part.scale);
-      addFootPart(foot, footStockingMaterial, part.position, part.scale, 1.035).renderOrder = 3;
+      addFootPart(foot, footSkinMaterial, part.position, part.scale, 1, part.rotation);
+      addFootPart(foot, legs[side < 0 ? 0 : 1].cloth.material, part.position, part.scale, 1.035, part.rotation).renderOrder =
+        side < 0 ? 3 : 4;
     }
+    addFootPart(foot, footSoleMaterial, [0, -0.024, 0.16], [0.137, 0.018, 0.29]);
   }
 
   // Weld coincident pelvic vertices across left & right stocking charts
